@@ -1,0 +1,28 @@
+# Automation
+
+## Introduction
+
+This directory contains tools that help automate CI/CD processes.
+
+## Tools
+
+### Bash
+
+Bash provides general-purpose scripting.
+
+### Kickstart
+
+A tool that automates OS installation.
+
+### Cloud-init
+
+A tool similar to kickstart that automates OS instalalation.
+
+### Ansible
+
+Ansible automates configuration management and deployment.
+
+### Jenins
+
+Jenkins automates CI/CD workflows.
+
