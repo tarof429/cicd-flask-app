@@ -434,6 +434,15 @@ pipeline {
                                     if (buildResult != 0) {
                                         error("Ansible script failed")
                                     }
+
+                                    buildResult = sh(returnStatus: true, 
+                                        script: 'ansible-playbook -i inventory-do2.yaml \
+                                        -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
+                                        redact_docker_compose.yaml')
+                                                            
+                                    if (buildResult != 0) {
+                                        echo "Failed to redact ansible template"
+                                    }
                                 }
 
                                 writeFile(file: "current_image_tag.txt", text: "${env.IMAGE_TAG}")
@@ -470,38 +479,9 @@ pipeline {
                     sh 'cp -f /source/*.xml "$WORKSPACE/test-reports/"'
                 }
                 sh 'mv -f "$WORKSPACE/trivy_result.txt" "$WORKSPACE/test-reports/"'
-                                
-
-
             }
             junit allowEmptyResults: true, testResults: 'test-reports/*.xml'
             archiveArtifacts allowEmptyArchive: true, artifacts: 'test-reports/trivy_result.txt', followSymlinks: false
-        }
-
-        when {
-            expression {
-                cloudProvider == 'DO'
-            }
-
-            script {
-                sshagent(['cicd-server-key']) {
-                    withEnv([
-                        "DEPLOYMENT_SERVER=${deploymentServer}",
-                    ]) {
-
-                        dir('ansible') {
-                            def buildResult = sh(returnStatus: true, 
-                                script: 'ansible-playbook -i inventory-do2.yaml \
-                                -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
-                                redact_docker_compose.yaml')
-                                                    
-                            if (buildResult != 0) {
-                                echo "Failed to redact ansible template"
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }
