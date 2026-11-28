@@ -471,27 +471,35 @@ pipeline {
                 }
                 sh 'mv -f "$WORKSPACE/trivy_result.txt" "$WORKSPACE/test-reports/"'
                                 
-                //   sshagent(['cicd-server-key']) {
-                //         withEnv([
-                //             "DEPLOYMENT_SERVER=${deploymentServer}",
-                //         ]) {
 
-                //             dir('ansible') {
-                //                 def buildResult = sh(returnStatus: true, 
-                //                     script: 'ansible-playbook -i inventory-do2.yaml \
-                //                     -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
-                //                     redact_docker_compose.yaml')
-                                                        
-                //                 if (buildResult != 0) {
-                //                     echo "Failed to redact ansible template"
-                //                 }
-                //             }
-                //         }
-                //   }
 
             }
             junit allowEmptyResults: true, testResults: 'test-reports/*.xml'
             archiveArtifacts allowEmptyArchive: true, artifacts: 'test-reports/trivy_result.txt', followSymlinks: false
+        }
+
+        when {
+            expression {
+                cloudProvider == 'DO'
+            }
+
+            sshagent(['cicd-server-key']) {
+                withEnv([
+                    "DEPLOYMENT_SERVER=${deploymentServer}",
+                ]) {
+
+                    dir('ansible') {
+                        def buildResult = sh(returnStatus: true, 
+                            script: 'ansible-playbook -i inventory-do2.yaml \
+                            -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
+                            redact_docker_compose.yaml')
+                                                
+                        if (buildResult != 0) {
+                            echo "Failed to redact ansible template"
+                        }
+                    }
+                }
+            }
         }
     }
 }
