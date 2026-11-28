@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This directory contains tools that help automate CI/CD processes.
+This directory contains scripts that help automate CI/CD processes.
 
 ## Tools
 
@@ -22,7 +22,7 @@ A tool similar to kickstart that automates OS instalalation.
 
 Ansible automates configuration management and deployment.
 
-### Jenins
+### Jenkins
 
 Jenkins automates CI/CD workflows.
 
