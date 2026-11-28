@@ -371,7 +371,7 @@ pipeline {
 
                                 sh 'ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" chmod +x app_is_up.sh'
 
-                                def status = sh(returnStatus: true, script: 'ssh -o StrictHostKeyChecking=no                
+                                def status = sh(returnStatus: true, script: 'ssh -o StrictHostKeyChecking=no \            
                                     "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" ./app_is_up.sh')
 
                                 if (status != 0) {
