@@ -298,13 +298,15 @@ pipeline {
                                     echo("Unable to remove $IMAGE_NAME_PUBLIC:$IMAGE_TAG")
                                 }
 
-                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm "${EVENTCONSUMER_IMAGE_NAME_PRIVATE}:${IMAGE_TAG}"')
+                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm \
+                                    "${EVENTCONSUMER_IMAGE_NAME_PRIVATE}:${IMAGE_TAG}"')
 
                                 if (cleanupStatus != 0) {
                                     echo("Unable to remove $EVENTCONSUMER_IMAGE_NAME_PRIVATE:$IMAGE_TAG")
                                 }
                             
-                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm "${EVENTCONSUMER_IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
+                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm \
+                                    "${EVENTCONSUMER_IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
 
                                 if (cleanupStatus != 0) {
                                     echo("Unable to remove $EVENTCONSUMER_IMAGE_NAME_PUBLIC:$IMAGE_TAG")
@@ -362,13 +364,15 @@ pipeline {
                                     writeFile(file: "current_image_tag.txt", text: "${env.IMAGE_TAG}")
                                 }
 
-                                dir('bash') {
-                                    sh 'scp -o StrictHostKeyChecking=no app_is_up.sh "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}":app_is_up.sh'
+                                dir('automation/bash') {
+                                    sh 'scp -o StrictHostKeyChecking=no app_is_up.sh \
+                                        "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}":app_is_up.sh'
                                 }
 
                                 sh 'ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" chmod +x app_is_up.sh'
 
-                                def status = sh(returnStatus: true, script: 'ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" ./app_is_up.sh')
+                                def status = sh(returnStatus: true, script: 'ssh -o StrictHostKeyChecking=no \
+                                    "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" ./app_is_up.sh')
 
                                 if (status != 0) {
                                     error("App is not running!")
@@ -416,7 +420,7 @@ pipeline {
                             "DEPLOYMENT_SERVER=${deploymentServer}",
                             "PREVIOUS_IMAGE_TAG=${env.PREVIOUS_IMAGE_TAG}"
                         ]) {
-                                dir('ansible') {
+                                dir('automation/ansible') {
                                     def buildResult = sh(returnStatus: true, 
                                         script: 'ansible-playbook \
                                             -i inventory-do2.yaml \
@@ -467,23 +471,23 @@ pipeline {
                 }
                 sh 'mv -f "$WORKSPACE/trivy_result.txt" "$WORKSPACE/test-reports/"'
                                 
-                  sshagent(['cicd-server-key']) {
-                        withEnv([
-                            "DEPLOYMENT_SERVER=${deploymentServer}",
-                        ]) {
+                //   sshagent(['cicd-server-key']) {
+                //         withEnv([
+                //             "DEPLOYMENT_SERVER=${deploymentServer}",
+                //         ]) {
 
-                            dir('ansible') {
-                                def buildResult = sh(returnStatus: true, 
-                                    script: 'ansible-playbook -i inventory-do2.yaml \
-                                    -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
-                                    redact_docker_compose.yaml')
+                //             dir('ansible') {
+                //                 def buildResult = sh(returnStatus: true, 
+                //                     script: 'ansible-playbook -i inventory-do2.yaml \
+                //                     -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
+                //                     redact_docker_compose.yaml')
                                                         
-                                if (buildResult != 0) {
-                                    echo "Failed to redact ansible template"
-                                }
-                            }
-                        }
-                  }
+                //                 if (buildResult != 0) {
+                //                     echo "Failed to redact ansible template"
+                //                 }
+                //             }
+                //         }
+                //   }
 
             }
             junit allowEmptyResults: true, testResults: 'test-reports/*.xml'
