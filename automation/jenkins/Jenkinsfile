@@ -382,12 +382,12 @@ pipeline {
                                 if (env.PREVIOUS_IMAGE_TAG) {
                                     sh '''
                                         ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                            "echo 'docker rmi "${EVENT_APP_REPOSITORY}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
+                                            "echo 'docker rmi "${IMAGE_NAME}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
                                         '''
 
                                     sh '''
                                         ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                            "echo 'docker rmi "${EVENT_CONSUMER_REPOSITORY}":"${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
+                                            "echo 'docker rmi "${EVENTCONSUMER_IMAGE_NAME}":"${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
                                         '''
                                 }
                             }
@@ -450,12 +450,12 @@ pipeline {
                                 if (env.PREVIOUS_IMAGE_TAG) {
                                     sh '''
                                         ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                            "echo 'docker rmi "${EVENT_APP_REPOSITORY}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
+                                            "echo 'docker rmi "${IMAGE_NAME}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
                                         '''
 
                                     sh '''
                                         ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                            "echo 'docker rmi "${EVENT_CONSUMER_REPOSITORY}":"${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
+                                            "echo 'docker rmi "${EVENTCONSUMER_IMAGE_NAME}":"${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
                                         '''
                                 }
 
