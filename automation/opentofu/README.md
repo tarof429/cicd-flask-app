@@ -43,9 +43,6 @@ $ tofu plan
 var.do_token
   Enter a value: redacted
 
-var.pvt_key
-  Enter a value: /home/redacted/.ssh/id_rsa 
-
 data.digitalocean_ssh_key.terraform: Reading...
 data.digitalocean_ssh_key.terraform: Read complete after 0s [name=taro]
 
