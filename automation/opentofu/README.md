@@ -26,6 +26,9 @@ Save the token to a file.
 
 ## Usage
 
+### v1
+
+The first version introduces tofu by creating a droplet. The module structure follows best practices as described at https://developer.hashicorp.com/terraform/language/modules/develop/structure. 
 
 Initialize Opentofu as you would with Terraform.
 
@@ -124,3 +127,4 @@ droplet_ip = "redacted"
 ```
 
 Destroy the droplet by running `tofu destroy`.
+
