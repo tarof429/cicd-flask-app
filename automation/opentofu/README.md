@@ -1,0 +1,126 @@
+# Opentofu
+
+## Introduction
+
+Opentofu is a declarative language for provisioning infrastructure.
+
+## Pre-requisites
+
+Create a Digitalocean token with the following custom scopes:
+
+| Resource | Permission | Purpose |
+|---|---|---|
+| Droplet | `droplet:read` | Read existing Droplets |
+| Droplet | `droplet:create` | Create Droplets |
+| Droplet | `droplet:update` | Update Droplets |
+| Droplet | `droplet:delete` | Destroy Droplets |
+| SSH Key | `ssh_key:read` | Retrieve existing SSH keys |
+| Region | `regions:read` | List available regions |
+| Size | `sizes:read` | List available Droplet sizes |
+| Image | `image:read` | Retrieve available OS images |
+| Snapshot | `snapshot:read` | Retrieve available snapshots |
+| Action | `actions:read` | Inspect resource operations |
+| VPC | `vpc:read` | Retrieve available VPCs |
+
+Save the token to a file.
+
+## Usage
+
+
+Initialize Opentofu as you would with Terraform.
+
+```sh
+tofu init
+```
+
+Next, run `tofu plan`. Opentofu will prompt for variable values.
+
+```sh
+$ tofu plan
+var.do_token
+  Enter a value: redacted
+
+var.pvt_key
+  Enter a value: /home/redacted/.ssh/id_rsa 
+
+data.digitalocean_ssh_key.terraform: Reading...
+data.digitalocean_ssh_key.terraform: Read complete after 0s [name=taro]
+
+No changes. Your infrastructure matches the configuration.
+```
+
+Run `tofu apply` to apply the plan.
+
+```sh
+$ tofu apply
+var.do_token
+  DigitalOcean API token
+
+  Enter a value: 
+
+data.digitalocean_ssh_key.terraform: Reading...
+data.digitalocean_ssh_key.terraform: Read complete after 0s [name=taro]
+
+OpenTofu used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # digitalocean_droplet.web will be created
+  + resource "digitalocean_droplet" "web" {
+      + backups              = false
+      + created_at           = (known after apply)
+      + disk                 = (known after apply)
+      + graceful_shutdown    = false
+      + id                   = (known after apply)
+      + image                = "ubuntu-24-04-x64"
+      + ipv4_address         = (known after apply)
+      + ipv4_address_private = (known after apply)
+      + ipv6                 = false
+      + ipv6_address         = (known after apply)
+      + locked               = (known after apply)
+      + memory               = (known after apply)
+      + monitoring           = false
+      + name                 = "test-droplet"
+      + price_hourly         = (known after apply)
+      + price_monthly        = (known after apply)
+      + private_networking   = (known after apply)
+      + public_networking    = (known after apply)
+      + region               = "sfo2"
+      + resize_disk          = true
+      + size                 = "s-1vcpu-1gb"
+      + ssh_keys             = [
+          + "45062435",
+        ]
+      + status               = (known after apply)
+      + urn                  = (known after apply)
+      + vcpus                = (known after apply)
+      + volume_ids           = (known after apply)
+      + vpc_uuid             = (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + droplet_ip = (known after apply)
+
+Do you want to perform these actions?
+  OpenTofu will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+digitalocean_droplet.web: Creating...
+digitalocean_droplet.web: Still creating... [10s elapsed]
+digitalocean_droplet.web: Still creating... [20s elapsed]
+digitalocean_droplet.web: Still creating... [30s elapsed]
+digitalocean_droplet.web: Creation complete after 33s [id=624976404]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+droplet_ip = "redacted"
+```
+
+Destroy the droplet by running `tofu destroy`.
