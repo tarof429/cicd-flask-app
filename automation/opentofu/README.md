@@ -37,11 +37,11 @@ Save the token to a file.
 
 ## Usage
 
-### v1
+### v1: Our first version
 
-The first version introduces tofu by creating a droplet. The module structure follows best practices as described at https://developer.hashicorp.com/terraform/language/modules/develop/structure. 
+The first version introduces tofu by creating a droplet. The module structure follows best practices as described at https://developer.hashicorp.com/terraform/language/modules/develop/structure. Tofu does not mandate any particular structure, and for a very small project everything can be written in main.tf.
 
-Initialize Opentofu as you would with Terraform.
+The first step is to initialize the project.
 
 ```sh
 tofu init
@@ -136,9 +136,9 @@ droplet_ip = "redacted"
 
 Destroy the droplet by running `tofu destroy`.
 
-### v2: Attaching a basic firewall to a droplet.
+### v2: Attach a basic firewall to a droplet
 
-The droplet in v1 did not have a firewall. The firewall in v2 aims to restrict access, albiet in a limited fashion. To summarize:
+The droplet in v1 did not have a firewall. The firewall in v2 aims to restrict access, albiet in a limited fashion. To summarize, the firewall:
 
 - Allows inbound SSH access
 - Allows package updates using TCP and any port
@@ -146,3 +146,16 @@ The droplet in v1 did not have a firewall. The firewall in v2 aims to restrict a
 - Allows ICMP ping to public websites
 
 The improvements are minor. When I create a firewall manually, I limit the inbound port *and* IP, but in this version I don't know how to do that yet.
+
+# v3: Use terraform.tfvars to define variables
+
+In this version, I start to use a file called *terraform.tfvars* to define variables including our API token, droplet size, and our public IP. This file is not committed to git; therefore, it's an ideal place to define variables that need to be kept private. 
+
+The format of terraform.tfvars is:
+
+```sh
+key = value
+```
+
+To have tofu prompt us again, simply remove the defintions in terraform.tfvars.
+
