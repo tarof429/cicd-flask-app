@@ -159,3 +159,6 @@ key = value
 
 To have tofu prompt us again, simply remove the defintions in terraform.tfvars.
 
+# v4: Better firewall rules
+
+In v4, the firewall rules are more dynamic and easier to maintain. The source IP is discovered at runtime so we no longer need to specify it in terraform.tfvars.
