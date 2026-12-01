@@ -1,0 +1,50 @@
+
+# OpenTofu / Terraform working directories
+.terraform/
+**/.terraform/*
+
+# State files (IMPORTANT: never commit state)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Variable files (may contain credentials)
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+
+# Crash logs
+crash.log
+crash.*.log
+
+# CLI configuration and local overrides
+.terraformrc
+terraform.rc
+.tofurc
+*.tf.override
+*.tf.json.override
+
+# Plan files
+*.tfplan
+*.plan
+
+# Environment files
+.env
+.env.*
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
