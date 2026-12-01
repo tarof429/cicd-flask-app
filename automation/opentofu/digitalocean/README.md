@@ -162,3 +162,11 @@ In v4, the firewall rules are more dynamic and easier to maintain. The source IP
 ### v5: Create PostgresSQL cluster
 
 In v5, I just create a PostgresSQL cluster. The best documentation I could find on how to do this is at https://search.opentofu.org/provider/opentofu/digitalocean/v2.68.0/docs/resources/database_cluster. Out of curiosity, I also print some values from the database. Apparently Opentofu does not want you to print passwords so that has been excluded. Overall, I find that printing database values is not very useful since you can just get it from the UI. They are also stored locally in terraform.tfstate.
+
+## v6: Connecting the droplet to the database
+
+In v6, I create a firewall for the database and restrict access to the droplet; this is documented at https://search.opentofu.org/provider/opentofu/digitalocean/v2.68.0/docs/resources/database_firewall.
+
+Since database creation is normally a time-consuming process, I was worried that the entire process would take a long time if the resources were created syncrhonously. However, from the tofu output I do see that some droplet, database and firewall are created concurrently, and then tofu just waits for the database creation to finish.
+
+I actually configured the droplet using Ansible and deployed the Flask web application using Jenkins. Firewall rules were subsequently modified to allow me to access port 5000 and 8025.
