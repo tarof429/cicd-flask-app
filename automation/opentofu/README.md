@@ -21,6 +21,17 @@ Create a Digitalocean token with the following custom scopes:
 | Snapshot | `snapshot:read` | Retrieve available snapshots |
 | Action | `actions:read` | Inspect resource operations |
 | VPC | `vpc:read` | Retrieve available VPCs |
+| Firewall | `firewall:create` | Create firewall |
+| Firewall | `firewall:read` | Retrieve firewall |
+| Firewall | `firewall:update` | Update firewall |
+| Firewall | `firewall:delete` | Delete firewall |
+| Tag | `tag:create` | Create tag |
+| Tag | `tag:read` | Read existing tags |
+| Tag | `tag:delete` | Delete tag |
+| Database | `database:create` | Create database |
+| Database | `database:read` | Read existing databases |
+| Database | `database:update` | Update database |
+| Database | `database:delete` | Delete database |
 
 Save the token to a file.
 
@@ -125,3 +136,13 @@ droplet_ip = "redacted"
 
 Destroy the droplet by running `tofu destroy`.
 
+### v2: Attaching a basic firewall to a droplet.
+
+The droplet in v1 did not have a firewall. The firewall in v2 aims to restrict access, albiet in a limited fashion. To summarize:
+
+- Allows inbound SSH access
+- Allows package updates using TCP and any port
+- Allows DNS lookups using outbound port 53
+- Allows ICMP ping to public websites
+
+The improvements are minor. When I create a firewall manually, I limit the inbound port *and* IP, but in this version I don't know how to do that yet.
