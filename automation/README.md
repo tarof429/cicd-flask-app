@@ -26,3 +26,6 @@ Ansible automates configuration management and deployment.
 
 Jenkins automates CI/CD workflows.
 
+## Opentofu
+
+Opentofu, like Terraform, creates cloud infrastructure. It's often referred to as Infrastructure as Code.
