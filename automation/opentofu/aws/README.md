@@ -1,0 +1,134 @@
+# # Opentofu with AWS
+
+## Introduction
+
+After successfully mastering some basics on how to create cloud infrastructure in Digitalocean with Opentofu, I wondered how much of this knowledge would carry over to AWS. I wasn't sure whether it's similar, more complicated, or about the same. Most courses that I've taken on Terraform create VPCs in AWS, but I feel that this is part of my confusion and frustration. In ny continuing exploration of using Opentofu, I intend to focus on creating infrastructure that allows me to deploy my application to AWS. 
+
+## Authentication
+
+The first hurdle is figuring out which authentication mechanism to use. Below is a table describing three approaches.
+
+| Method | What it does | Security considerations |
+|---|---|---|
+| `aws configure` | Stores long-lived access keys in `~/.aws/credentials`. | Convenient, but requires managing permanent credentials. |
+| Environment variables | Supplies access keys to processes through variables such as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. | Can be exposed through shell history, process environments, logs, or scripts. |
+| `aws login` | Authenticates through a browser and obtains temporary AWS credentials. | Avoids permanent access keys, but cached credentials and tokens are still sensitive. |
+
+Since I already know about `aws configure` and using environment variables, I will focus on using `aws login`. This method does not use access keys and provides temporary credentials that are valid for 12 hours. But since temporary credentials make sense when using opentofu and not when using the CLI normally, I investigated in using profiles.
+
+### Creating profile
+
+To create a profile, edit ~/.aws/config and add a profile called `opentofu`:
+
+```sh
+[default]
+region = us-west-2
+output = json
+
+[profile opentofu]
+region = us-west-2
+output = json
+```
+
+To list profiles:
+
+```sh
+ aws configure list-profiles
+default
+opentofu
+```
+
+To list the default profile:
+
+```sh
+aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : <not set>                : None             : None
+access_key : redacted                 : shared-credentials-file : 
+secret_key : redacted                 : shared-credentials-file : 
+region     : us-west-2                : config-file      : ~/.aws/config
+```
+
+To list the opentofu profile:
+
+```sh
+aws configure list --profile opentofu
+$ aws configure list --profile opentofu
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : opentofu                 : manual           : --profile
+access_key : <not set>                : None             : None
+secret_key : <not set>                : None             : None
+region     : us-west-2                : config-file      : ~/.aws/config
+```
+
+### Logging In
+
+Now I can login using the profile.
+
+```sh
+aws login --profile opentofu --remote
+```
+
+Afterwards, I can view our assumed identity.
+
+```sh
+aws sts get-caller-identity --profile opentofu
+{
+    "UserId": "redacted",
+    "Account": "redacted",
+    "Arn": "redacted"
+}
+```
+
+Afterwards, I can run aws commands.
+
+```sh
+$ aws s3 ls
+redacted
+```
+
+But note that authentication using temporary credentials does not restrict what we can do. 
+
+## v1: Create role
+
+What we can is create a role. In the AWS Console, create a role named `Opentofu` and give it `EC2FullAcess` permissions. In `main.tf`, we can assume this role.
+
+```sh
+  assume_role {
+    role_arn = "arn:aws:iam::981150355971:role/Opentofu"
+  }
+```
+
+But this role mereley grants permissions, it does not deny actions. We then need to create a custom policy called `DenyVPCPolicy` like the following and attach it to the role.
+
+```sh
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Statement1",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:CreateVpc",
+        "ec2:DeleteVpc",
+        "ec2:CreateDefaultVpc"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+I created this using the Policy Generator at https://awspolicygen.s3.amazonaws.com/policygen.html.
+
+If we try to create a VPC using Opentofu then we should get an error like:
+
+```sh
+│ Error: creating EC2 VPC: operation error EC2: CreateVpc, https response error StatusCode: 403
+```
+
+## v2: Create instance
+
+Satisfied with this exercise, in v2 I create an EC2 instance. However, I was not able to SSH to the instance. To fix this, we need to associate an SSH key with the instance and specify the security group that allows inbound port 22.
+
+Thus far, AWS roles and policies are more permissive than restrictive, while actual access to the instance is more secure by default. In contrast, Digitalocean policies are flat and access is permissive by default.

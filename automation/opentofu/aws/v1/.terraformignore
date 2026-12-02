@@ -1,0 +1,25 @@
+# Git
+.git/
+.gitignore
+
+# OpenTofu / Terraform working files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Local configuration
+.terraformrc
+terraform.rc
+.tofurc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Documentation and miscellaneous files
+README.md
+docs/
