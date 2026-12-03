@@ -1,8 +1,8 @@
-# Digital Ocean
+# DigitalOcean
 
 ## Introduction
 
-Digital Ocean droplets can be used to run our CI/CD pipeline to deploy our Flask application. 
+DigitalOcean droplets can be used to run the CI/CD pipeline to deploy the Flask application. Below are some notes on how to deploy the application but note that they are dated.
 
 ## Pre-requisites
 
@@ -10,9 +10,9 @@ Create 2 droplets with Ubuntu and 2GB RAM each; this can be done using the GUI. 
 
 ## Steps for the Bash Pipeline
 
-To configure the droplets we can use Ansible. See [Configuring Droplets](../ansible/README.md#configuring_droplets). For additional security, configure firewalls for the droplets, opening ports 22 and 5000 to each other and to ourselves.
+To configure the droplets, use Ansible. See [Configuring Droplets](../../automation/ansible/README.md#configuring_droplets). For additional security, configure firewalls for the droplets, opening ports 22 and 5000 to each other and to ourselves.
 
-Afterwards, see [Running the Bash pipeline in Digital Ocean](../bash/README.md#digital_ocean).
+Afterwards, see [Running the Bash pipeline in Digital Ocean](../../automation/bash/README.md#digital_ocean).
 
 If desireable, configure an A record in a DNS service such as Route 53 to point to the IP of the droplet running the Flask application. If a reverse proxy isn't used, specify port 5000 after the domain in the URL. 
 
@@ -52,9 +52,9 @@ To delete both droplets used by the bash pipeline, run:
 
 ## Steps for the Jenkins Pipeline
 
-Similar to the steps needed to set up the bash pipeline, use Ansible to [configure droplets](../ansible/README.md#configuring_droplets). For additional security, configure firewalls for the droplets, opening ports 22 and 5000 to each other and to ourselves.
+Similar to the steps needed to set up the bash pipeline, use Ansible to [configure droplets](../../automation//ansible/README.md#configuring_droplets). For additional security, configure firewalls for the droplets, opening ports 22 and 5000 to each other and to ourselves.
 
- Checkout this repository to the cicd-server and run [cicd-checklist.sh](../bash/cicd-checklist.sh). Common errors are:
+ Checkout this repository to the cicd-server and run [cicd-checklist.sh](../../automation/bash/cicd-checklist.sh). Common errors are:
 
  - JSON file used to configure insecure registries has an outdated IP
  - SSH key was not configured
@@ -178,7 +178,7 @@ IMAGE_TAG=0e3ca6a-17 bash ./run.sh
 
 This information gives us powerful clues on how we can automate deployment of containers to use managed databases using our pipeline script.
 
-See [Digital Ocean Pipeline](../jenkins/README.md#digital_ocean_pipeline) for details on how to deploy the application to Digital Ocean using a Jenkins pipeline.
+See [Digital Ocean Pipeline](../../automation/jenkins/README.md#digital_ocean_pipeline) for details on how to deploy the application to Digital Ocean using a Jenkins pipeline.
 
 ## Managed Database Insights
 
@@ -192,9 +192,9 @@ We can also improve the security of our database. Let's restrict access to the d
 
 What if our managed database connection details change? This might be due to a migration, an emergency backup and restore, or an upgrade. When that happens, we need to get the new values from the Digital Ocean UI and update Jenkins. How tedious!
 
-Ansible actually has a module for updating Jenkins. See how we update credentials for the Digital Ocean managed database [here](../../ansible/README.md#jenkins_credentials_for_dodb).
+Ansible actually has a module for updating Jenkins. See how we update credentials for the Digital Ocean managed database [here](../../automation/ansible/README.md#jenkins_credentials_for_dodb).
 
-This might be a good opportunity to further automate Jenkins credentials setup by adding CI/CD server key credential creation. See [here](../../ansible/README.md#jenkins_credentials_for_cicd_server_key).
+This might be a good opportunity to further automate Jenkins credentials setup by adding CI/CD server key credential creation. See [here](../../automation/ansible/README.md#jenkins_credentials_for_cicd_server_key).
 
 Now at this point, it would seem like we should update our pipeline to deploy our application to deploy to the app platform and connected to the managed database. However, it's unrealistiic to assume that we only need to deploy one container. What if we had 10 or more? Let's develop a new microservice and see what it's like to actually deploy it. 
 
