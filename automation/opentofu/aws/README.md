@@ -95,7 +95,7 @@ What we can is create a role. In the AWS Console, create a role named `Opentofu`
 
 ```sh
   assume_role {
-    role_arn = "arn:aws:iam::981150355971:role/Opentofu"
+    role_arn = "redacted"
   }
 ```
 
@@ -132,3 +132,9 @@ If we try to create a VPC using Opentofu then we should get an error like:
 Satisfied with this exercise, in v2 I create an EC2 instance. However, I was not able to SSH to the instance. To fix this, we need to associate an SSH key with the instance and specify the security group that allows inbound port 22.
 
 Thus far, AWS roles and policies are more permissive than restrictive, while actual access to the instance is more secure by default. In contrast, Digitalocean policies are flat and access is permissive by default.
+
+# v3: Configure security group and key name
+
+In this version, I configure the EC2 instance with an existing security group and key name. This allowed me to SSH to the instance.n This is usually enough for a simple test; however, ideally I'd create the security group to have better control over the ports.
+
+Since the instance is launched in a default subnetthat has *Auto-assign public IPv4 address* set to true, the instance will automatically obtain a pubic IP address. Otherwise, we need to set *associate_public_ip_address* in main.tf.
