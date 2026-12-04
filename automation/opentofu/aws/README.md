@@ -175,7 +175,7 @@ python3 -m http.server 5000
 Then from a separate window, run (locally):
 
 ```sh
-% curl http://54.214.213.23:5000
+% curl http://redacted:5000
 <!DOCTYPE HTML>
 <html lang="en">
 <head>
