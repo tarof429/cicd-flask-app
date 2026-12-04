@@ -162,3 +162,43 @@ Since my role has a policy that denies the creation of VPCs, I've tweaked my pol
 }
 ```
 
+# v5: Launch instance in VPC
+
+In v5, I launch an instance in my VPC and add a security group with some rules. To test, once logged into the instance run a web server using Python and use curl to test it. The instance also has a public DNS so that can be used to test the endpoints.
+
+For example, from the instance:
+
+```sh
+python3 -m http.server 5000
+```
+
+Then from a separate window, run (locally):
+
+```sh
+% curl http://54.214.213.23:5000
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style type="text/css">
+:root {
+color-scheme: light dark;
+}
+</style>
+<title>Directory listing for /</title>
+</head>
+<body>
+<h1>Directory listing for /</h1>
+<hr>
+<ul>
+<li><a href=".bash_history">.bash_history</a></li>
+<li><a href=".bash_logout">.bash_logout</a></li>
+<li><a href=".bashrc">.bashrc</a></li>
+<li><a href=".cache/">.cache/</a></li>
+<li><a href=".profile">.profile</a></li>
+<li><a href=".ssh/">.ssh/</a></li>
+</ul>
+<hr>
+</body>
+</html>
+```
