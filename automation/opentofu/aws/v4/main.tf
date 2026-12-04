@@ -66,7 +66,6 @@ resource "aws_route_table" "cicd-flask-app-private-rt" {
 }
 
 resource "aws_route_table_association" "cicd-flask-app-rt-public" {
-  #gateway_id     = aws_internet_gateway.gw.id
   subnet_id      = aws_subnet.cicd-flask-app-public-subnet.id
   route_table_id = aws_route_table.cicd-flask-app-public-rt.id
 }
