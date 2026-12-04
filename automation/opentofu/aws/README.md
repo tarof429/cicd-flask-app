@@ -138,3 +138,27 @@ Thus far, AWS roles and policies are more permissive than restrictive, while act
 In this version, I configure the EC2 instance with an existing security group and key name. This allowed me to SSH to the instance.n This is usually enough for a simple test; however, ideally I'd create the security group to have better control over the ports.
 
 Since the instance is launched in a default subnetthat has *Auto-assign public IPv4 address* set to true, the instance will automatically obtain a pubic IP address. Otherwise, we need to set *associate_public_ip_address* in main.tf.
+
+# v4: Create VPC
+
+In this version, I wanted to create my own VPC with a public and private subnet. The public subnet is associated with an Internet Gateway but the private subnet can only be routed to itself.
+
+Since my role has a policy that denies the creation of VPCs, I've tweaked my policy to the following:
+
+```sh
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Statement1",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:CreateDefaultVpc",
+        "ec2:CreateDefaultSubnet"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
