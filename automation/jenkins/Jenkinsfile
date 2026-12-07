@@ -428,6 +428,7 @@ pipeline {
                                             -e "IMAGE_NAME=${IMAGE_NAME}" \
                                             -e "EVENTCONSUMER_IMAGE_NAME=${EVENTCONSUMER_IMAGE_NAME}" \
                                             -e "IMAGE_TAG=${IMAGE_TAG}" \
+                                            -e "DEPLOYMENT_USER=${DEPLOYMENT_USER}" \
                                             -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
                                             -e "PREVIOUS_IMAGE_TAG=${PREVIOUS_IMAGE_TAG}" \
                                             --vault-password-file "${VAULT_PASSWORD_FILE}"')
@@ -437,6 +438,7 @@ pipeline {
 
                                     buildResult = sh(returnStatus: true, 
                                         script: 'ansible-playbook -i inventory-cloud.yaml \
+                                        -e "DEPLOYMENT_USER=${DEPLOYMENT_USER}" \
                                         -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
                                         redact_docker_compose.yaml')
                                                             
