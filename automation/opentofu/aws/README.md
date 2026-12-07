@@ -202,3 +202,28 @@ color-scheme: light dark;
 </body>
 </html>
 ```
+
+# v6 Create RDS
+
+In oder to create an RDS, the OpenTofu role needs a policy such as the AmazonRDSFullAcess policy to allow the creation of RDS databases. I've creaeted a policy called `RDSAcess` with the following permissions.
+
+```sh
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "VisualEditor0",
+			"Effect": "Allow",
+			"Action": "rds:*",
+			"Resource": "*"
+		}
+	]
+}
+```
+
+Database connectivity from the EC2 instance can betested using the *db-connect* client located in the python directory, 
+
+There are two security issues that I feel are worth investigating later:
+
+- The database does not configure encryption at rest
+- The database only supports password authentication instead of the more secure IAM database authentication

@@ -1,0 +1,11 @@
+variable "role_arn" {}
+variable "security_group_name" {}
+variable "key_name" {}
+variable "ssh_command" {}
+variable "vpc_cidr_block" {}
+variable "public_cidr_block" {}
+variable "private_cidr_block_1" {}
+variable "private_cidr_block_2" {}
+variable "db_name" {}
+variable "db_username" {}
+variable "db_password" {}
