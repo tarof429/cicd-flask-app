@@ -1,0 +1,15 @@
+[project]
+name = "dbc"
+version = "1.0.0"
+description = "DB Connect CLI"
+requires-python = ">=3.14"
+dependencies = [
+    "click>=8.5",
+]
+
+[project.scripts]
+dbc = "dbc.main:cli"
+
+[build-system]
+requires = ["flit_core<4"]
+build-backend = "flit_core.buildapi"
