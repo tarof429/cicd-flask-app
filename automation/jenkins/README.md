@@ -387,3 +387,7 @@ The script *Jenkinsfile-22* is compatible with the updated directory structure f
 ## Redact sensitive data
 
 The script *Jenkinsfile-23* fixes some bugs and redacts the templated docker compose file.
+
+## Support AWS and DigitalOcean
+
+The script *Jenkinsfile-24* is another minor fix for redacting.

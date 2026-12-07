@@ -168,7 +168,6 @@ pipeline {
             }
         }
     
-    
         stage ('Test') {
             steps {
                 script {
@@ -397,10 +396,10 @@ pipeline {
             }
         }
 
-        stage ('Deploy to DO') {
+        stage ('Deploy to CLOUD') {
             when {
                 expression {
-                    cloudProvider == 'DO'
+                    cloudProvider == 'CLOUD'
                 }
             }
             steps {
@@ -424,7 +423,7 @@ pipeline {
                                 dir('automation/ansible') {
                                     def buildResult = sh(returnStatus: true, 
                                         script: 'ansible-playbook \
-                                            -i inventory-do2.yaml \
+                                            -i inventory-cloud.yaml \
                                             deploy_app.yaml \
                                             -e "IMAGE_NAME=${IMAGE_NAME}" \
                                             -e "EVENTCONSUMER_IMAGE_NAME=${EVENTCONSUMER_IMAGE_NAME}" \
@@ -437,7 +436,7 @@ pipeline {
                                     }
 
                                     buildResult = sh(returnStatus: true, 
-                                        script: 'ansible-playbook -i inventory-do2.yaml \
+                                        script: 'ansible-playbook -i inventory-cloud.yaml \
                                         -e "DEPLOYMENT_SERVER=${DEPLOYMENT_SERVER}" \
                                         redact_docker_compose.yaml')
                                                             
