@@ -1,6 +1,9 @@
-- hosts: all
+- hosts: "{{ myhosts }}"
+  vars_files:
+    - myvault
   roles:
-  - update_packages
+  - patch
+  - git
   - docker2
   - docker_user
   - registry2

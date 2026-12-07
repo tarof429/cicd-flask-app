@@ -390,4 +390,6 @@ The script *Jenkinsfile-23* fixes some bugs and redacts the templated docker com
 
 ## Support AWS and DigitalOcean
 
-The script *Jenkinsfile-24* is another minor fix for redacting.
+The script *Jenkinsfile-24* is another minor fix for redacting. 
+
+There is one thing worth noting and that is the *cicd-server-key* that we have been using. Both KVM and DigitalOcean droplets use the own private key of the Jenkins server, and that value can either be updated manually or by using the Ansible role. However, AWS has the option of generating key pairs, and this value is typically used when launching EC2 instances. From the perspecitive of Jenkins, the cicd-server-key needs to point to the same value that was used during instance creation.

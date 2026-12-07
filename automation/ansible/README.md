@@ -508,6 +508,26 @@ The `inventory-cloud.yaml` file can be used to configure any server but requires
 
 The `inventory-kvm.yaml` file is used for KVMs.
 
+Incidentally, to be able to SSH to AWS instances you need to specify the PEM file like this:
+
+```sh
+ $ ansible-playbook -i inventory-cloud.yaml -e "DEPLOYMENT_SERVER=redacted" -e "DEPLOYMENT_USER=redacted" ping.yaml -e "myhosts=all" -e "ansible_ssh_private_key_file=redacted"
+
+PLAY [all] ***************************************************************************************************************************
+
+TASK [Gathering Facts] ***************************************************************************************************************
+ok: [web_server_1]
+
+TASK [Ping] **************************************************************************************************************************
+ok: [web_server_1] => {
+    "msg": "Pong!"
+}
+
+PLAY RECAP ***************************************************************************************************************************
+web_server_1               : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+```
+
+
 ## References
 
 https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_vars_facts.html

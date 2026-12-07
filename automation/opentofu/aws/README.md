@@ -221,9 +221,13 @@ In oder to create an RDS, the OpenTofu role needs a policy such as the AmazonRDS
 }
 ```
 
-Database connectivity from the EC2 instance can betested using the *db-connect* client located in the python directory, 
+Database connectivity from the EC2 instance can be tested using the *db-connect* client located in the python directory, 
 
 There are two security issues that I feel are worth investigating later:
 
 - The database does not configure encryption at rest
 - The database only supports password authentication instead of the more secure IAM database authentication
+
+In addition, note that the key used for the EC2 instance needs to match the key that will be used in the Jenkins pipeline. Hence, I recommend uploading the public key of the Jenkins server to AWS, call it *jenkins-server-key*, and use that key in the plan.
+
+A note about the public IP of the EC2 instance. Although the instance is assigned a CIDR block for the public subnet, that IP is mapped to the public IP assigned to the Internet Gateway. In other words, the public IP is still managed by AWS.
