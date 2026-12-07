@@ -502,6 +502,11 @@ fatal: [web_server_1]: UNREACHABLE! => {"changed": false, "msg": "Task failed: F
 
 This isn't an Ansible error, really. Make sure the jenkins user from the jenkins container can SSH to the Droplet as admin!
 
+## Updated inventory files
+
+The `inventory-cloud.yaml` file can be used to configure any server but requires environment variables to be set.
+
+The `inventory-kvm.yaml` file is used for KVMs.
 
 ## References
 
