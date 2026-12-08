@@ -221,13 +221,22 @@ In oder to create an RDS, the OpenTofu role needs a policy such as the AmazonRDS
 }
 ```
 
-Database connectivity from the EC2 instance can be tested using the *db-connect* client located in the python directory, 
+Database connectivity from the EC2 instance can be tested using the *db-connect* client located in the python directory. Since the security group restricts database connections to the Ec2 instance only, this client needs to be run from the EC2 instance.
 
-There are two security issues that I feel may be worth investigating later:
-
-- The database does not configure encryption at rest or in transit
-- The database only supports password authentication instead of the more secure IAM database authentication. 
-
-In addition, note that the key used for the EC2 instance needs to match the key that will be used in the Jenkins pipeline. Hence, I recommend uploading the public key of the Jenkins server to AWS, call it *jenkins-server-key*, and use that key in the plan.
+Note that the key used for the EC2 instance needs to match the key that will be used in the Jenkins pipeline. Therefore, in order for the pipeline to deploy the app to the instance,  upload the public key of the Jenkins server to AWS, call it *jenkins-server-key*, and use that key name when creating the EC2 instance in the plan.
 
 A note about the public IP of the EC2 instance. Although the instance is assigned a CIDR block for the public subnet, that IP is mapped to the public IP assigned to the Internet Gateway. In other words, the public IP is still managed by AWS.
+
+For RDS, in addition to being encrypted at rest, communication with the EC2 instance is also encrypted. This can be confirmed using AWS Config.
+
+<img src="images/aws_config_rds.png" />
+
+I haven't used AWS Config before this, so I experimented with adding another rule: *rds_logging_enabled* to see what would happen. Surprisingly, my database is non-compliant even though I can see Cloudwatch logs for the database.
+
+<img src="images/aws_config_rds_concompliant.png" />
+
+I then modified database settings for the database and manually selected PostgreSQL log exports.
+
+<img src="images/aws_config_rds_concompliant.png" />
+
+However, after re-evaluating the rule it still fails. I tried enablign all log eports and the status didn't change. This area is out of scope of my exploration of Opentofu.

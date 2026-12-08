@@ -224,6 +224,7 @@ resource "aws_db_instance" "db" {
   username               = var.db_username
   password               = var.db_password
   skip_final_snapshot    = true
+  storage_encrypted      = true
   identifier             = "cicd-flask-app-db"
   vpc_security_group_ids = [aws_security_group.cicd-flask-app-db.id]
   db_subnet_group_name   = aws_db_subnet_group.cicd-flask-app-subnet-group.name
