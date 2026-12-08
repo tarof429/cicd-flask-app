@@ -60,3 +60,7 @@ flowchart TD
     Build --> Registry[Docker Registry]
     Registry --> Server[Deployment Server]
 ```
+
+## Disclaimer
+
+This project is intended for learning purposes only, and is not intended for a production environment.
