@@ -217,7 +217,7 @@ resource "aws_vpc_security_group_ingress_rule" "allow_db_access_from_instance" {
 
 resource "aws_db_instance" "db" {
   allocated_storage      = 10
-  db_name                = "mydb"
+  db_name                = var.db_name
   engine                 = "postgres"
   engine_version         = "18"
   instance_class         = "db.t3.micro"

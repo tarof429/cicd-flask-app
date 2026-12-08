@@ -390,6 +390,30 @@ The script *Jenkinsfile-23* fixes some bugs and redacts the templated docker com
 
 ## Support AWS and DigitalOcean
 
-The script *Jenkinsfile-24* is another minor fix for redacting. 
+The script *Jenkinsfile-24* and *Jenkinsfile-25* is another minor fix for redacting. 
 
 There is one thing worth noting and that is the *cicd-server-key* that we have been using. Both KVM and DigitalOcean droplets use the own private key of the Jenkins server, and that value can either be updated manually or by using the Ansible role. However, AWS has the option of generating key pairs, and this value is typically used when launching EC2 instances. From the perspecitive of Jenkins, the cicd-server-key needs to point to the same value that was used during instance creation.
+
+As of *Jenkinsfile-25*, the format of the credentials file (the one in plaintext) has changed and it should be in the following format:
+
+```sh
+$ cat cicd-credentials-aws.sh 
+# AWS secret file
+CLOUD_PROVIDER=CLOUD
+PRIVATE_REGISTRY_SERVER=redacted
+PRIVATE_REGISTRY_PORT=3000
+DEPLOYMENT_SERVER=redacted
+DEPLOYMENT_USER=admin
+PRIVATE_EVENT_APP_REPOSITORY=events-app
+PUBLIC_EVENT_APP_REPOSITORY=tarof429/events-app
+PRIVATE_EVENT_CONSUMER_REPOSITORY=event-consumer
+PUBLIC_EVENT_CONSUMER_REPOSITORY=tarof429/event-consumer
+RUNTIME_MODE=prod
+DB_USER=dummy
+DB_PASS=dummy
+DB_HOST=dummy
+DB_PORT=dummy
+DB_NAME=dummy
+```
+
+The pipeline code itself uses *CLOUD_PROVIDER* to determine how to deploy the application; AWS and DigitalOcean both use Ansible so there is no need to distinguish between the two.
