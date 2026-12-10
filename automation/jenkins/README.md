@@ -108,7 +108,7 @@ Environment variables defined at the top are globally available to the script. A
 
 Pushing images to our local docker registry doesn't require any credentials so a simple push statement should work. 
 
-A successful run is shown below.
+A successful build is shown below.
 
 <img src="images/successful_build_stage.png" />
 
@@ -417,3 +417,14 @@ DB_NAME=dummy
 ```
 
 The pipeline code itself uses *CLOUD_PROVIDER* to determine how to deploy the application; AWS and DigitalOcean both use Ansible so there is no need to distinguish between the two.
+
+
+Below are two screenshots of the build pipeline at this point in time.
+
+The first shows the build overview, including test result trend, build status, vulnerabilities and archived artifacts.
+
+<img src="images/build_overview.png" />
+
+The second shows the stage overview. The services are deployed either to KVM or CLOUD environments. The pipeeline treats cloud environments including DigitalOcean and AWS the same way.
+
+<img src="images/stage_overview.png" />

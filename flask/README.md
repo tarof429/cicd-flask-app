@@ -13,6 +13,18 @@ This is the Flask web application for creating and managing events. The tech sta
 - Migrations
 - Tests
 
+## Screenshots
+
+<img src="images/welcome_page.png" alt="Welcome Page" />
+
+<img src="images/events.png" alt="Events" />
+
+<img src="images/user_profile.png" alt="User Profile" />
+
+<img src="images/notification_settings.png" alt="Notification Settings" />
+
+<img src="images/email_notification.png" alt="Emali Notification" />
+
 ## Initial Setup
 
 This application uses a virtual environment using `pip`. Below is an example of how to create the virtual environment with a directory called venv.
