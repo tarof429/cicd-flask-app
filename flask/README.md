@@ -16,14 +16,19 @@ This is the Flask web application for creating and managing events. The tech sta
 ## Screenshots
 
 <img src="images/welcome_page.png" alt="Welcome Page" />
+Welcome page
 
 <img src="images/events.png" alt="Events" />
+Events page
 
 <img src="images/user_profile.png" alt="User Profile" />
+User profile
 
 <img src="images/notification_settings.png" alt="Notification Settings" />
+Notification settings
 
 <img src="images/email_notification.png" alt="Emali Notification" />
+Email notification
 
 ## Initial Setup
 
