@@ -67,4 +67,8 @@ flowchart TD
 
 ## Disclaimer
 
-This project is intended for learning purposes only, and is not intended for a production environment.
+This project is intended for learning purposes only, and is not intended to be used in a production environment.
+
+## AI and training
+
+The author does not consent to the use of this repository's contents for training machine-learning models or building datasets. This notice is a reservation of rights and is not a modification of the BSD-3-Clause license.
