@@ -243,7 +243,7 @@ pipeline {
                                     error("Unable to push $EVENTS_IMAGE_NAME_PUBLIC:$IMAGE_TAG")
                                 }
 
-                                def tagStatus = sh(returnStatus: true, script: 'docker tag "${IMAGE_NAME_PRIVATE}:${IMAGE_TAG}" \
+                                def tagStatus = sh(returnStatus: true, script: 'docker tag "${EVENTS_IMAGE_NAME_PRIVATE}:${IMAGE_TAG}" \
                                     "${EVENTS_IMAGE_NAME_PUBLIC}:latest"')
 
                                 if (tagStatus != 0) {
