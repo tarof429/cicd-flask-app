@@ -1,0 +1,3 @@
+from: admin@foo.com
+notificationDelay: '10'
+to: guest@foo.com
