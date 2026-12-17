@@ -11,7 +11,7 @@ def test_list_events(client):
     response = client.get("/list_events")
     assert response.status_code == 200
 
-def test_add_and_update_event(app, client):
+def test_crud_event(app, client):
     response = client.post("/add_event", data={
         "title": "Web event",
         "date": "2026-10-19",
@@ -38,6 +38,12 @@ def test_add_and_update_event(app, client):
     response = client.get("/list_events")
     assert b'My Event' in response.data
     assert response.status_code == 200
+
+    response = client.post("/delete_event/1",  follow_redirects=True)
+    assert response.status_code == 200
+
+    response = client.post("/delete_event/2",  follow_redirects=True)
+    assert response.status_code == 404
 
 def test_login_as_admin(app, client):
     with app.app_context():

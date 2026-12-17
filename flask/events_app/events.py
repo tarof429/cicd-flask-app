@@ -1,6 +1,5 @@
 import os, yaml, pika
-from flask import Flask, render_template, request, flash, redirect, url_for, abort, Blueprint, current_app
-from flask_migrate import Migrate
+from flask import render_template, request, flash, redirect, url_for, abort, Blueprint, current_app
 from sqlalchemy.exc import IntegrityError, DataError
 from .models import Event
 from .forms import AddEventForm, UpdateEventForm, PreferencesForm
@@ -11,8 +10,6 @@ events_bp = Blueprint('events', __name__)
     
 @events_bp.route('/')
 def index():
-    #current_app.logger.info("Home page accessed")
-
     return render_template('index.html')
 
 @events_bp.route('/test')
@@ -169,15 +166,21 @@ def update_event(id):
     return render_template('update_event_form.html', 
         form=form, page_title='Update event')
     
-@events_bp.route('/delete_event/<int:id>')
+@events_bp.route('/delete_event/<int:id>', methods=['POST'])
 def delete_event(id):
     event = db.session.get(Event, id)
     if event is None:
         abort(404)
 
     db.session.delete(event)
-    db.session.commit()
-    
+
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        flash('An unhandled exception hevents_bpened when calling update_event()', 'danger')
+        flash(str(e), 'danger')
+
     flash('Event deleted', 'success')
     return redirect(url_for('events.list_events')) 
 
