@@ -131,7 +131,7 @@ pipeline {
                     env.IMAGE_TAG = "${COMMIT_HASH}-${env.BUILD_NUMBER}"
 
                     withEnv([
-                        "IMAGE_NAME=${privateEventAppImageName}",
+                        "EVENTS_IMAGE_NAME=${privateEventAppImageName}",
                         "EVENTCONSUMER_IMAGE_NAME=${privateEventConsumerRepository}"
                     ]) {
                             def buildResult
@@ -145,20 +145,23 @@ pipeline {
                                 }
                             }
 
-                            buildResult = sh(returnStatus: true, 
-                                script: 'docker build -t  "${IMAGE_NAME}:${IMAGE_TAG}" -f docker/engine/Dockerfile .')
-                            if (buildResult != 0) {
-                                error("Docker build failed")
-                            }                            
+                            dir('flask/frontend') {
+                                buildResult = sh(returnStatus: true, 
+                                    script: 'docker build -t  "${EVENTS_IMAGE_NAME}:${IMAGE_TAG}" .')
+
+                                if (buildResult != 0) {
+                                    error("Docker build failed")
+                                }                      
+                            }      
                             
                             def scanResult = sh(returnStatus: true, 
-                                script: 'trivy image --severity HIGH,CRITICAL "${IMAGE_NAME}:${IMAGE_TAG}" > trivy_result.txt')
+                                script: 'trivy image --severity HIGH,CRITICAL "${EVENTS_IMAGE_NAME}:${IMAGE_TAG}" > trivy_result.txt')
                             if (scanResult != 0) {
                                 error("Scan failed")
                             }
 
                             def pushResult = sh(returnStatus: true, 
-                                script: 'docker push "${IMAGE_NAME}:${IMAGE_TAG}"')
+                                script: 'docker push "${EVENTS_IMAGE_NAME}:${IMAGE_TAG}"')
                             if (pushResult != 0) {
                                    error("Push failed")
                             }
@@ -183,7 +186,7 @@ pipeline {
                         writeFile(file: "current_image_tag.txt", text: "${env.IMAGE_TAG}")
 
                         withCredentials([file(credentialsId: 'cicd-credentials', variable: 'ENV_FILE')]) {
-                            withEnv(["IMAGE_NAME=${privateEventAppImageName}",
+                            withEnv(["EVENTS_IMAGE_NAME=${privateEventAppImageName}",
                                 "EVENTCONSUMER_IMAGE_NAME=${privateEventConsumerRepository}"
                             ]) {
                                 def buildResult = sh(returnStatus: true, 
@@ -214,9 +217,9 @@ pipeline {
                         file(credentialsId: 'cicd-credentials', variable: 'ENV_FILE')
                     ]){
                         withEnv([
-                                "IMAGE_NAME_PUBLIC=${publicEventAppImageName}",
+                                "EVENTS_IMAGE_NAME_PUBLIC=${publicEventAppImageName}",
                                 "EVENTCONSUMER_IMAGE_NAME_PUBLIC=${publicEventConsumerRepository}",
-                                "IMAGE_NAME_PRIVATE=${privateEventAppImageName}",
+                                "EVENTS_IMAGE_NAME_PRIVATE=${privateEventAppImageName}",
                                 "EVENTCONSUMER_IMAGE_NAME_PRIVATE=${privateEventConsumerRepository}"
                                 ]) {
                             
@@ -227,30 +230,30 @@ pipeline {
                                 }
 
                                 // Push Event App
-                                def buildStatus = sh(returnStatus: true, script: 'docker tag "${IMAGE_NAME_PRIVATE}:${IMAGE_TAG}" \
-                                    "${IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
+                                def buildStatus = sh(returnStatus: true, script: 'docker tag "${EVENTS_IMAGE_NAME_PRIVATE}:${IMAGE_TAG}" \
+                                    "${EVENTS_IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
 
                                 if (buildStatus != 0) {
-                                    error("Unable to tag $IMAGE_NAME_PRIVATE:$IMAGE_TAG")
+                                    error("Unable to tag $EVENTS_IMAGE_NAME_PRIVATE:$IMAGE_TAG")
                                 }
 
-                                def pushStatus = sh(returnStatus: true, script: 'docker push "${IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
+                                def pushStatus = sh(returnStatus: true, script: 'docker push "${EVENTS_IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
 
                                 if (pushStatus != 0) {
-                                    error("Unable to push $IMAGE_NAME_PUBLIC:$IMAGE_TAG")
+                                    error("Unable to push $EVENTS_IMAGE_NAME_PUBLIC:$IMAGE_TAG")
                                 }
 
                                 def tagStatus = sh(returnStatus: true, script: 'docker tag "${IMAGE_NAME_PRIVATE}:${IMAGE_TAG}" \
-                                    "${IMAGE_NAME_PUBLIC}:latest"')
+                                    "${EVENTS_IMAGE_NAME_PUBLIC}:latest"')
 
                                 if (tagStatus != 0) {
-                                    error("Unable to create ${IMAGE_NAME_PUBLIC}:latest")
+                                    error("Unable to create ${EVENTS_IMAGE_NAME_PUBLIC}:latest")
                                 }
 
-                                pushStatus = sh(returnStatus: true, script: 'docker push "${IMAGE_NAME_PUBLIC}:latest"')
+                                pushStatus = sh(returnStatus: true, script: 'docker push "${EVENTS_IMAGE_NAME_PUBLIC}:latest"')
 
                                 if (pushStatus != 0) {
-                                    error("Unable to push ${IMAGE_NAME_PUBLIC}:latest")
+                                    error("Unable to push ${EVENTS_IMAGE_NAME_PUBLIC}:latest")
                                 }
 
         
@@ -285,16 +288,16 @@ pipeline {
                                 // Cleanup
                                 def cleanupStatus
 
-                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm "${IMAGE_NAME_PRIVATE}:${IMAGE_TAG}"')
+                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm "${EVENTS_IMAGE_NAME_PRIVATE}:${IMAGE_TAG}"')
 
                                 if (cleanupStatus != 0) {
-                                    echo("Unable to remove $IMAGE_NAME_PRIVATE:$IMAGE_TAG")
+                                    echo("Unable to remove $EVENTS_IMAGE_NAME_PRIVATE:$IMAGE_TAG")
                                 }
 
-                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm "${IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
+                                cleanupStatus =  sh(returnStatus: true, script: 'docker image rm "${EVENTS_IMAGE_NAME_PUBLIC}:${IMAGE_TAG}"')
 
                                 if (cleanupStatus != 0) {
-                                    echo("Unable to remove $IMAGE_NAME_PUBLIC:$IMAGE_TAG")
+                                    echo("Unable to remove $EVENTS_IMAGE_NAME_PUBLIC:$IMAGE_TAG")
                                 }
 
                                 cleanupStatus =  sh(returnStatus: true, script: 'docker image rm \
@@ -330,7 +333,7 @@ pipeline {
                         file(credentialsId: 'cicd-credentials', variable: 'ENV_FILE')
                     ]){
                         withEnv([
-                            "IMAGE_NAME=${publicEventAppImageName}",
+                            "EVENTS_IMAGE_NAME=${publicEventAppImageName}",
                             "EVENTCONSUMER_IMAGE_NAME=${publicEventConsumerRepository}",
                             "IMAGE_TAG=${env.IMAGE_TAG}",
                             "DEPLOYMENT_USER=${deploymentUser}",
@@ -350,7 +353,7 @@ pipeline {
 
                                         def buildResult = sh(returnStatus: true, 
                                             script: 'ssh "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                                IMAGE_NAME="${IMAGE_NAME}" \
+                                                EVENTS_IMAGE_NAME="${EVENTS_IMAGE_NAME}" \
                                                 EVENTCONSUMER_IMAGE_NAME="${EVENTCONSUMER_IMAGE_NAME}" \
                                                 IMAGE_TAG="${IMAGE_TAG}" docker compose --env-file "${TMPCREDFILE}" -f docker-compose.yaml up \
                                                 -d --force-recreate app eventconsumer')
@@ -381,7 +384,7 @@ pipeline {
                                 if (env.PREVIOUS_IMAGE_TAG) {
                                     sh '''
                                         ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                            "echo 'docker rmi "${IMAGE_NAME}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
+                                            "echo 'docker rmi "${EVENTS_IMAGE_NAME}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
                                         '''
 
                                     sh '''
@@ -413,7 +416,7 @@ pipeline {
                                 variable: 'VAULT_PASSWORD_FILE')
                         ]) {
                         withEnv([
-                            "IMAGE_NAME=${publicEventAppImageName}",
+                            "EVENTS_IMAGE_NAME=${publicEventAppImageName}",
                             "EVENTCONSUMER_IMAGE_NAME=${publicEventConsumerRepository}",
                             "IMAGE_TAG=${env.IMAGE_TAG}",
                             "DEPLOYMENT_USER=${deploymentUser}",
@@ -425,7 +428,7 @@ pipeline {
                                         script: 'ansible-playbook \
                                             -i inventory-cloud.yaml \
                                             deploy_app.yaml \
-                                            -e "IMAGE_NAME=${IMAGE_NAME}" \
+                                            -e "EVENTS_IMAGE_NAME=${EVENTS_IMAGE_NAME}" \
                                             -e "EVENTCONSUMER_IMAGE_NAME=${EVENTCONSUMER_IMAGE_NAME}" \
                                             -e "IMAGE_TAG=${IMAGE_TAG}" \
                                             -e "DEPLOYMENT_USER=${DEPLOYMENT_USER}" \
@@ -451,7 +454,7 @@ pipeline {
                                 if (env.PREVIOUS_IMAGE_TAG) {
                                     sh '''
                                         ssh -o StrictHostKeyChecking=no "${DEPLOYMENT_USER}"@"${DEPLOYMENT_SERVER}" \
-                                            "echo 'docker rmi "${IMAGE_NAME}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
+                                            "echo 'docker rmi "${EVENTS_IMAGE_NAME}:${PREVIOUS_IMAGE_TAG}"' | at now + 5 minutes"
                                         '''
 
                                     sh '''

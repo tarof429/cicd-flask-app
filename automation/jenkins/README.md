@@ -418,6 +418,8 @@ DB_NAME=dummy
 
 The pipeline code itself uses *CLOUD_PROVIDER* to determine how to deploy the application; AWS and DigitalOcean both use Ansible so there is no need to distinguish between the two.
 
+*Jenkinsfile-26* adds support for building the  events-app and events-app-backend containers.
+
 
 Below are two screenshots of the build pipeline at this point in time.
 

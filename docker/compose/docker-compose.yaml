@@ -2,7 +2,7 @@ name: cicd-flask-app
 
 services:
   app:
-    image: ${IMAGE_NAME}:${IMAGE_TAG}
+    image: ${EVENTS_IMAGE_NAME}:${IMAGE_TAG}
     environment:
       - ADMIN_PASS=${ADMIN_PASS:-secret}
       - FLASK_APP=events_app
