@@ -9,16 +9,16 @@ Docker can be used to containerize applications so that they can run in any kind
 To build the image:
 
 ```sh
-docker build -f docker/engine/Dockerfile -t events-app .
+docker build -t events-app .
 ```
 
 or build the image and tag it to push to the local docker registry:
 
 ```sh
-docker build -f docker/engine/Dockerfile -t localhost:3000/events-app:latest .
+docker build -t localhost:3000/events-app:latest .
 ```
 
-To push the image to a local docker registry:
+To push the image to the local docker registry:
 
 ```sh
 docker push localhost:3000/events-app:latest 
@@ -29,8 +29,12 @@ To run the container, run:
 ```sh
 docker run --name events-app --rm -d -p 5000:5000 \
 -e FLASK_APP=events_app \
--e MESSAGE_BROKER_TYPE=none events-app
+-e MESSAGE_BROKER_TYPE=none \
+-e ADMIN_PASS=<secret.password> \
+events-app
 ```
+
+If you don't specify ADMIN_PASS, the password for admin will not be set and you will not be able to log in.
 
 Rabbitmq integration is best done using docker compose. 
 
@@ -51,7 +55,9 @@ To run the tests, run the following.
 
 ```sh
 $ docker run  --entrypoint python --name events-app --rm \
--e FLASK_APP=events_app -e MESSAGE_BROKER=none events-app \
+-e FLASK_APP=events_app -e MESSAGE_BROKER=none \
+-e ADMIN_PASS=<secret.password> \
+events-app \
 -m pytest --ignore="tests/integration"
 ============================= test session starts ==============================
 platform linux -- Python 3.15.2, pytest-9.2.0, pluggy-1.6.0
@@ -66,5 +72,3 @@ tests/test_web_ui.py .....                                               [100%]
 
 ============================== 12 passed in 1.43s ==============================
 ```
-
-See the readme for docker compose.

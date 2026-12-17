@@ -1,0 +1,9 @@
+.gitignore
+.pytest_cache
+Dockerfile
+README.md
+README_Docker.md
+__pycache__/
+instance/
+logs/
+venv/

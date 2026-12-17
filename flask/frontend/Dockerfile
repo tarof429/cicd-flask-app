@@ -9,13 +9,13 @@ RUN groupadd -g 1000 app \
 
 WORKDIR /app
 
-COPY flask/requirements.txt .
+COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY flask .
+COPY . .
 
-COPY docker/engine/entrypoint.sh entrypoint.sh
+COPY entrypoint.sh entrypoint.sh
 RUN chmod +x entrypoint.sh
 
 RUN mkdir -p /app/reports \
